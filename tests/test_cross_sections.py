@@ -193,5 +193,50 @@ class TestConvenienceFunctions:
         assert abs(props.A - expected_A) < 1e-6
 
 
+
+# ---------------------------------------------------------------------------
+# Parametrized invariant tests across all 8 section types (Tier 4)
+# ---------------------------------------------------------------------------
+from beam_fea.cross_sections import (
+    TBeamSection, CChannelSection, LSection
+)
+
+ALL_SECTIONS = [
+    RectangularSection(width=50, height=100),
+    CircularSection(diameter=50),
+    HollowCircularSection(outer_diameter=60, thickness=10),
+    IBeamSection(flange_width=100, total_height=200, web_thickness=8, flange_thickness=12),
+    BoxSection(width=80, height=120, thickness=6),
+    TBeamSection(flange_width=100, flange_thickness=15, web_height=135, web_thickness=10),
+    CChannelSection(height=160, flange_width=80, web_thickness=8, flange_thickness=12),
+    LSection(leg_length_vertical=100, leg_length_horizontal=100, thickness=10),
+]
+
+
+@pytest.mark.parametrize("section", ALL_SECTIONS, ids=lambda s: s.__class__.__name__)
+def test_section_geometric_invariants(section):
+    """Every section type must compute strictly positive geometric invariants."""
+    props = section.properties()
+    assert props.A > 0.0, f"{section} area must be positive"
+    assert props.Iy > 0.0, f"{section} Iy must be positive"
+    assert props.Iz > 0.0, f"{section} Iz must be positive"
+    # J may be None for open thin-walled sections not yet fully implemented
+    if props.J is not None:
+        assert props.J > 0.0, f"{section} J must be positive"
+    assert props.y_top > props.y_bottom, f"{section} y_top must be greater than y_bottom"
+    assert props.z_right > props.z_left, f"{section} z_right must be greater than z_left"
+    assert props.y_bottom <= 0.0 <= props.y_top, f"{section} centroid must lie within y bounds"
+    assert props.z_left <= 0.0 <= props.z_right, f"{section} centroid must lie within z bounds"
+
+
+@pytest.mark.parametrize("section", ALL_SECTIONS, ids=lambda s: s.__class__.__name__)
+def test_section_property_caching(section):
+    """Properties method must be memoized via lru_cache."""
+    props1 = section.properties()
+    props2 = section.properties()
+    assert props1 is props2, f"{section.__class__.__name__} properties() not properly memoized"
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
