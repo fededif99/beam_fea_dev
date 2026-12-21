@@ -238,3 +238,35 @@ class TestMaximumStrain:
         )
         result = crit.evaluate(eps_1=0.005, eps_2=0.001, gamma_12=0.005)
         assert result['SF'] > 1.0
+
+
+# ---------------------------------------------------------------------------
+# Parametrized contract tests across all 7 failure criteria (Tier 4)
+# ---------------------------------------------------------------------------
+
+ALL_CRITERIA_CASES = [
+    (VonMisesCriterion(yield_strength=250.0), {"sigma_x": 100.0, "sigma_y": 0.0, "tau_xy": 20.0}),
+    (TrescaCriterion(yield_strength=250.0), {"sigma_x": 100.0, "sigma_y": 0.0, "tau_xy": 20.0}),
+    (MaxPrincipalStressCriterion(Ftu=300.0, Fcu=250.0), {"sigma_x": 100.0, "sigma_y": 0.0, "tau_xy": 20.0}),
+    (MaximumStressCriterion(Xt=1500.0, Xc=1200.0, Yt=50.0, Yc=250.0, S=70.0), {"sigma_1": 300.0, "sigma_2": 10.0, "tau_12": 15.0}),
+    (TsaiHillCriterion(Xt=1500.0, Xc=1200.0, Yt=50.0, Yc=250.0, S=70.0), {"sigma_1": 300.0, "sigma_2": 10.0, "tau_12": 15.0}),
+    (TsaiWuCriterion(Xt=1500.0, Xc=1200.0, Yt=50.0, Yc=250.0, S=70.0), {"sigma_1": 300.0, "sigma_2": 10.0, "tau_12": 15.0}),
+    (MaximumStrainCriterion(eps_Xt=0.01, eps_Xc=0.008, eps_Yt=0.005, eps_Yc=0.025, gamma_S=0.02), {"eps_1": 0.002, "eps_2": 0.001, "gamma_12": 0.003}),
+]
+
+
+@pytest.mark.parametrize(
+    "criterion,kwargs",
+    ALL_CRITERIA_CASES,
+    ids=lambda x: x.__class__.__name__ if hasattr(x, "evaluate") else "",
+)
+def test_all_failure_criteria_invariants(criterion, kwargs):
+    """Every failure criterion must return SF, MoS, passed, and omit FI."""
+    res = criterion.evaluate(**kwargs)
+    assert "SF" in res
+    assert "MoS" in res
+    assert "passed" in res
+    assert "FI" not in res
+    assert res["SF"] > 0.0
+    assert res["MoS"] == pytest.approx(res["SF"] - 1.0)
+    assert res["passed"] == (res["SF"] >= 1.0)

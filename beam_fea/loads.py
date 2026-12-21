@@ -455,13 +455,20 @@ class DistributedLoad(Load):
         wya, wyb, wxa, wxb = wya[valid], wyb[valid], wxa[valid], wxb[valid]
         if c is not None and s is not None:
             c, s = c[valid], s[valid]
+            wxa_loc =  c * wxa + s * wya
+            wya_loc = -s * wxa + c * wya
+            wxb_loc =  c * wxb + s * wyb
+            wyb_loc = -s * wxb + c * wyb
+        else:
+            wxa_loc, wya_loc = wxa, wya
+            wxb_loc, wyb_loc = wxb, wyb
 
         
-        # w(xi) = base + slope * xi
-        wy_slope = (wyb - wya) / (xi2 - xi1)
-        wy_base = wya - wy_slope * xi1
-        wx_slope = (wxb - wxa) / (xi2 - xi1)
-        wx_base = wxa - wx_slope * xi1
+        # w(xi) = base + slope * xi  (in local element coordinates)
+        wy_slope = (wyb_loc - wya_loc) / (xi2 - xi1)
+        wy_base = wya_loc - wy_slope * xi1
+        wx_slope = (wxb_loc - wxa_loc) / (xi2 - xi1)
+        wx_base = wxa_loc - wx_slope * xi1
         
         # Vectorized shape function integrals
         # I1[i] = integral(Ni, xi1..xi2), I2[i] = integral(xi*Ni, xi1..xi2)

@@ -18,9 +18,18 @@ All notable changes to the `beam_fea` project will be documented in this file.
   - `beam_fea/diagrams.py`: Dedicated drawing and glyph module for structure, reaction, shear, moment, and stress distribution diagrams.
   - `beam_fea/report_generator.py`: Streamlined `BeamReportGenerator` orchestrating markdown generation and diagram integration.
 - **Refactor**: Eliminated duplicated failure criteria mathematical formulations in `composites.py` by delegating `Ply.calculate_safety_factor()` directly to `failure_criteria.py`.
+- **Tests (Tier 4)**: Comprehensive test suite improvements across all test files:
+  - Migrated all file I/O tests (`test_batch_analysis.py`, `test_batch_validation.py`, `test_centralized_forces.py`) to `tmp_path` pytest fixture — no manual cleanup required.
+  - Added `test_angled_loads.py`: 8 parametrized equilibrium and internal force recovery tests verifying global-to-local UDL transformation across 0°/30°/45°/60°/90° angled cantilevers.
+  - Added `test_report_generation.py`: 4 content-validation tests for `BeamReportGenerator` (static, combined static+modal, composite laminate) and `BatchReportGenerator`.
+  - Extended `test_cross_sections.py` with parametrized geometric invariant tests and `lru_cache` memoization checks across all 8 section types.
+  - Extended `test_failure_criteria.py` with parametrized contract tests across all 7 failure criterion classes (SF, MoS, passed, no-FI).
+  - Updated `test_declarative_properties.py` to reuse shared `conftest.py` fixtures.
+  - Total test count: **171 tests passing** (up from 136 at v2.20.0 initial commit).
 
 - **Docs**: Re-sequenced API Reference rendering the `Failure Criteria` section directly below `Report Generation`.
 - **Workflow**: Automated `release_public` AI agent workflow added to standardize public releases.
+
 
 ## [v2.19.2] - 2026-04-14
 
