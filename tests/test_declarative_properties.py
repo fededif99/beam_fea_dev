@@ -2,18 +2,14 @@ import pytest
 import numpy as np
 from beam_fea import Mesh, get_material, rectangular, BeamSolver, PropertySet
 
-def test_single_propertyset_global():
+def test_single_propertyset_global(simple_mesh, steel_material, rectangular_section):
     # Test that a single PropertySet with no elements applies to all
-    mesh = Mesh.from_path([(0, 0), (100, 0)], elements_per_segment=5)
-    steel = get_material('steel_a36')
-    sec = rectangular(10, 20)
+    ps = PropertySet(material=steel_material, section=rectangular_section)
+    solver = BeamSolver(simple_mesh, ps)
     
-    ps = PropertySet(material=steel, section=sec)
-    solver = BeamSolver(mesh, ps)
-    
-    for i in range(mesh.num_elements):
-        assert solver.properties.get_material(i) == steel
-        assert solver.properties.get_section(i) == sec
+    for i in range(simple_mesh.num_elements):
+        assert solver.properties.get_material(i) == steel_material
+        assert solver.properties.get_section(i) == rectangular_section
 
 def test_multiple_propertysets_precedence():
     # Test that later assignments override earlier ones

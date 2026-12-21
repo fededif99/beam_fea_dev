@@ -1,6 +1,5 @@
 
 import numpy as np
-import os
 
 from beam_fea.mesh import Mesh
 from beam_fea.materials import get_material
@@ -9,7 +8,7 @@ from beam_fea.solver import BeamSolver
 from beam_fea.loads import LoadCase, PointLoad
 from beam_fea.boundary_conditions import BoundaryConditionSet, FixedSupport
 
-def test_centralized_forces():
+def test_centralized_forces(tmp_path):
     print("Testing Centralized Force Calculations...")
     
     # 1. Setup a simple cantilever beam
@@ -78,30 +77,22 @@ def test_centralized_forces():
 
     # 5. Verify Report Generator still works
     print("\nVerifying Report Generator integration...")
-    report_path = "test_force_report.md"
-    solver.generate_report(report_path)
-    if os.path.exists(report_path):
-        print(f"OK Report generated: {report_path}")
-        os.remove(report_path)
-    else:
-        print("Report generation failed")
+    report_path = tmp_path / "test_force_report.md"
+    solver.generate_report(str(report_path))
+    assert report_path.exists(), f"Report generation failed: {report_path}"
+    print(f"OK Report generated: {report_path}")
     
     # 6. Verify Visualizer types
     print("\nVerifying Visualizer integration...")
-    # This just ensures no crash
-    try:
-        solver.visualize('shear', num_points=20, output_path="test_shear.png")
-        if os.path.exists("test_shear.png"):
-            print("OK Shear plot generated")
-            os.remove("test_shear.png")
-            
-        solver.visualize('moment', num_points=20, output_path="test_moment.png")
-        if os.path.exists("test_moment.png"):
-            print("OK Moment plot generated")
-            os.remove("test_moment.png")
-            
-    except Exception as e:
-        print(f"Visualization failed: {e}")
+    shear_path = tmp_path / "test_shear.png"
+    solver.visualize('shear', num_points=20, output_path=str(shear_path))
+    assert shear_path.exists(), f"Shear plot not generated: {shear_path}"
+    print("OK Shear plot generated")
+
+    moment_path = tmp_path / "test_moment.png"
+    solver.visualize('moment', num_points=20, output_path=str(moment_path))
+    assert moment_path.exists(), f"Moment plot not generated: {moment_path}"
+    print("OK Moment plot generated")
 
 if __name__ == "__main__":
     test_centralized_forces()
